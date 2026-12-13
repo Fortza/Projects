@@ -1,0 +1,39 @@
+- name: getInformation
+  hosts: my_mac
+  tasks:
+
+      - name: getHostname
+        ansible.builtin.command: 
+          cmd: hostname
+        register: hostname
+
+      - name: getUser
+        ansible.builtin.command:
+          cmd: w
+        register: user
+
+      - name: getOS
+        ansible.builtin.debug:
+          var: ansible_facts["distribution"]
+
+      - name: ShowHostname
+        ansible.builtin.debug:
+          var: hostname.stdout
+
+      - name: ShowUser
+        ansible.builtin.debug:
+          var: user.stdout
+      
+      - name: whoami
+        ansible.builtin.command:
+          cmd: whoami
+        register: whoami
+      
+      - name: WhoisUser
+        ansible.builtin.debug:
+          var: whoami.stdout
+
+      - name: arm64?
+        ansible.builtin.debug:
+          msg: "du har en arm64 Arkitektur"
+        when: ansible_facts["architecture"] == "arm64"

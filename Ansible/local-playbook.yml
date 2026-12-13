@@ -2,16 +2,6 @@
   hosts: local # gruppe local macbook
   tasks: # Rekke kommandoer for å sjekke status på macbook
 
-    # Henter hostname fra maskinen
-  #  - name: Get hostname
-   #   ansible.builtin.command:
-    #    cmd: hostname
-     # register: hostname_output
-
-   # - name: Show Hostname
-    #  ansible.builtin.debug:
-     #   var: hostname_output.stdout
-
     # Hvor lenge pcen har kjørt
     - name: Get uptime
       ansible.builtin.command:
@@ -35,13 +25,34 @@
     # Sjekker diskplass på mac'en
     - name: Get Disk
       ansible.builtin.shell:
-        cmd: "df -h | head -5"
+        cmd: >
+          df -h / | awk 'NR==2 {
+            print "Filesystem:", $1
+            print "Size:", $2
+            print "Used:", $3
+            print "Available:", $4
+            print "Usage:", $5
+          }'
       register: disk_output
 
     - name: Show disk output
       ansible.builtin.debug:
-        var: disk_output.stdout
+        msg: "{{ disk_output.stdout }}"
 
     - name: Show hostname from fact
       ansible.builtin.debug:
         var: ansible_facts["hostname"]
+
+    - name: Show operating system
+      ansible.builtin.debug:
+        var: ansible_facts["distribution"]
+
+    - name: Check architecture
+      ansible.builtin.debug:
+        msg: "Apple Silikon CPU"
+      when: ansible_facts["architecture"] == "arm64"
+
+    - name: Show memory
+      ansible.builtin.debug:
+        msg: "Computer has at least 8 GB RAM"
+      when: ansible_facts["memtotal_mb"] >= 8000
